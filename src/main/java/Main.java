@@ -11,6 +11,7 @@ public class Main {
 
             if(input.indexOf("echo") == 0){
                 System.out.println(input.substring(input.indexOf(" ")+1,input.length()));
+                continue;
             }
 
             System.out.println(input + ": command not found");

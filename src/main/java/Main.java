@@ -10,7 +10,7 @@ public class Main {
             if(input.equals("exit"))break;
 
             if(input.indexOf("echo") == 0){
-                System.out.println(input.substring(input.indexOf(" ")+1,input.length()-1));
+                System.out.println(input.substring(input.indexOf(" ")+1,input.length()));
             }
 
             System.out.println(input + ": command not found");

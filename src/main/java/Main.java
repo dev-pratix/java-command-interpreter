@@ -8,6 +8,11 @@ public class Main {
             Scanner sc = new Scanner(System.in);
             String input = sc.nextLine();
             if(input.equals("exit"))break;
+
+            if(input.indexOf("echo") == 0){
+                System.out.println(input.substring(input.indexOf(" ")+1,input.length()-1));
+            }
+
             System.out.println(input + ": command not found");
         }
     }

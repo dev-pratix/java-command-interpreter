@@ -1,9 +1,22 @@
+import java.io.File;
 import java.util.Scanner;
 import java.util.Set;
 
 public class Main {
+
+    private static String findExecutable(String command) {
+        String pathsDirectory = System.getenv("PATH");
+        String[] pathDirectories = pathsDirectory.split(File.pathSeparator);
+        for (String path : pathDirectories) {
+            File file = new File(path, command);
+            if (file.exists() && file.canExecute()) {
+                return file.getAbsolutePath();
+            }
+        }
+        return null;
+    }
+
     public static void main(String[] args) throws Exception {
-        // TODO: Uncomment the code below to pass the first stage
         Set<String> listOfCommand = Set.of("echo", "type", "exit");
         Scanner sc = new Scanner(System.in);
         while (true) {
@@ -19,14 +32,21 @@ public class Main {
                     break;
                 }
                 case "type": {
-                    if (commandArgument.isEmpty()) {
-                        System.out.println("type: missing argument");
-                        break;
-                    }
-                    if (listOfCommand.contains(commandArgument)) {
+//                    if (commandArgument.isEmpty()) {
+//                        System.out.println("type: missing argument");
+//                        break;
+//                    }
+                     if (listOfCommand.contains(commandArgument)) {
                         System.out.println(commandArgument + " is a shell builtin");
-                    } else
-                        System.out.println(commandArgument + ": not found");
+                        break;
+                    } else {
+                        String execPath = findExecutable(commandArgument);
+                        if (execPath == null) {
+                            System.out.println(commandArgument + ": not found");
+                        } else {
+                            System.out.println(commandArgument + " is " + execPath);
+                        }
+                    }
                     break;
                 }
                 case "exit":

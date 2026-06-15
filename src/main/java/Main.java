@@ -30,7 +30,7 @@ public class Main {
                 continue;
             }
 
-            System.out.println(input + ": command not found");
+            System.out.println(input + ": not found");
         }
     }
 }

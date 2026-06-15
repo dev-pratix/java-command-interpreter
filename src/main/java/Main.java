@@ -7,11 +7,25 @@ public class Main {
             System.out.print("$ ");
             Scanner sc = new Scanner(System.in);
             String input = sc.nextLine();
-            if(input.equals("exit"))break;
+            if (input.equals("exit")) break;
 
-            if(input.indexOf("echo") == 0){
-                System.out.println(input.substring(input.indexOf(" ")+1,input.length()));
+            if (input.startsWith("echo")) {
+                System.out.println(input.substring(5));
                 continue;
+            }
+
+            if (input.startsWith("type")) {
+                boolean isCommand = false;
+                String cmd = input.substring(5);
+                switch (cmd) {
+                    case "echo" : isCommand =true;break;
+                    case "type": isCommand =true;break;
+                    case "exit" : isCommand=true;break;
+                }
+                if (isCommand) {
+                System.out.println(input.substring(5) + " is a shell builtin");
+                continue;
+                }
             }
 
             System.out.println(input + ": command not found");

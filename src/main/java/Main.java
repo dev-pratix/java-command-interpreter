@@ -8,6 +8,7 @@ public class Main {
             Set.of("echo", "type", "exit");
 
     private static String findExecutable(String command) {
+
         String pathEnv = System.getenv("PATH");
 
         if (pathEnv == null) {
@@ -17,6 +18,7 @@ public class Main {
         String[] directories = pathEnv.split(File.pathSeparator);
 
         for (String directory : directories) {
+
             File file = new File(directory, command);
 
             if (file.exists() && file.canExecute()) {
@@ -27,29 +29,8 @@ public class Main {
         return null;
     }
 
-    private static void executeExternal(String[] parts){
-        String command = parts[0];
-        String path = findExecutable(command);
-        if(path == null){
-            System.out.println(command + ": command not found");
-            return;
-        }
-
-        executeExternalProcess(parts);
-    }
-
-    private static void executeExternalProcess(String[] parts){
-        ProcessBuilder processBuilder= new ProcessBuilder(parts);
-        processBuilder.inheritIO();
-        try{
-            Process process = processBuilder.start();
-            process.waitFor();
-        }catch (Exception e){
-            System.out.println(e.getMessage());
-        }
-    }
-
     private static void handleType(String command) {
+
         if (BUILTINS.contains(command)) {
             System.out.println(command + " is a shell builtin");
             return;
@@ -64,11 +45,59 @@ public class Main {
         }
     }
 
+    private static void executeExternal(String[] parts) {
+
+        String command = parts[0];
+
+        String path = findExecutable(command);
+
+        if (path == null) {
+            System.out.println(command + ": command not found");
+            return;
+        }
+
+        executeExternalProcess(parts);
+    }
+
+    private static void executeExternalProcess(String[] parts) {
+
+        ProcessBuilder processBuilder =
+                new ProcessBuilder(parts);
+
+        processBuilder.inheritIO();
+
+        try {
+
+            Process process = processBuilder.start();
+
+            process.waitFor();
+
+        } catch (Exception e) {
+
+            System.out.println(e.getMessage());
+        }
+    }
+
+    private static void handleEcho(String[] parts) {
+
+        for (int i = 1; i < parts.length; i++) {
+
+            System.out.print(parts[i]);
+
+            if (i != parts.length - 1) {
+                System.out.print(" ");
+            }
+        }
+
+        System.out.println();
+    }
+
     public static void main(String[] args) {
 
         Scanner scanner = new Scanner(System.in);
 
         while (true) {
+
             System.out.print("$ ");
 
             String input = scanner.nextLine();
@@ -76,16 +105,19 @@ public class Main {
             String[] parts = input.split(" ");
 
             String command = parts[0];
-            String argument = parts.length > 1 ? parts[1] : "";
 
             switch (command) {
 
                 case "echo":
-                    System.out.println(argument);
+                    handleEcho(parts);
                     break;
 
                 case "type":
-                    handleType(argument);
+
+                    if (parts.length > 1) {
+                        handleType(parts[1]);
+                    }
+
                     break;
 
                 case "exit":

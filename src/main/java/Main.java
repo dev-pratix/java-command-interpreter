@@ -4,58 +4,96 @@ import java.util.Set;
 
 public class Main {
 
+    private static final Set<String> BUILTINS =
+            Set.of("echo", "type", "exit");
+
     private static String findExecutable(String command) {
-        String pathsDirectory = System.getenv("PATH");
-        String[] pathDirectories = pathsDirectory.split(File.pathSeparator);
-        for (String path : pathDirectories) {
-            File file = new File(path, command);
+        String pathEnv = System.getenv("PATH");
+
+        if (pathEnv == null) {
+            return null;
+        }
+
+        String[] directories = pathEnv.split(File.pathSeparator);
+
+        for (String directory : directories) {
+            File file = new File(directory, command);
+
             if (file.exists() && file.canExecute()) {
                 return file.getAbsolutePath();
             }
         }
+
         return null;
     }
 
-    public static void main(String[] args) throws Exception {
-        Set<String> listOfCommand = Set.of("echo", "type", "exit");
-        Scanner sc = new Scanner(System.in);
+    private static void executeExternal(String[] parts){
+        String command = parts[0];
+        String path = findExecutable(command);
+        if(path == null){
+            System.out.println(command + ": command not found");
+            return;
+        }
+
+        executeExternalProcess(parts);
+    }
+
+    private static void executeExternalProcess(String[] parts){
+        ProcessBuilder processBuilder= new ProcessBuilder(parts);
+        processBuilder.inheritIO();
+        try{
+            Process process = processBuilder.start();
+            process.waitFor();
+        }catch (Exception e){
+            System.out.println(e.getMessage());
+        }
+    }
+
+    private static void handleType(String command) {
+        if (BUILTINS.contains(command)) {
+            System.out.println(command + " is a shell builtin");
+            return;
+        }
+
+        String executablePath = findExecutable(command);
+
+        if (executablePath != null) {
+            System.out.println(command + " is " + executablePath);
+        } else {
+            System.out.println(command + ": not found");
+        }
+    }
+
+    public static void main(String[] args) {
+
+        Scanner scanner = new Scanner(System.in);
+
         while (true) {
             System.out.print("$ ");
-            String input = sc.nextLine();
 
-            String[] parts = input.split(" ", 2);
+            String input = scanner.nextLine();
+
+            String[] parts = input.split(" ");
+
             String command = parts[0];
-            String commandArgument = parts.length > 1 ? parts[1] : "";
-            switch (command) {
-                case "echo": {
-                    System.out.println(commandArgument);
-                    break;
-                }
-                case "type": {
-//                    if (commandArgument.isEmpty()) {
-//                        System.out.println("type: missing argument");
-//                        break;
-//                    }
-                     if (listOfCommand.contains(commandArgument)) {
-                        System.out.println(commandArgument + " is a shell builtin");
-                        break;
-                    } else {
-                        String execPath = findExecutable(commandArgument);
-                        if (execPath == null) {
-                            System.out.println(commandArgument + ": not found");
-                        } else {
-                            System.out.println(commandArgument + " is " + execPath);
-                        }
-                    }
-                    break;
-                }
-                case "exit":
-                    System.exit(0);
-                    break;
-                default:
-                    System.out.println(command + ": command not found");
-            }
+            String argument = parts.length > 1 ? parts[1] : "";
 
+            switch (command) {
+
+                case "echo":
+                    System.out.println(argument);
+                    break;
+
+                case "type":
+                    handleType(argument);
+                    break;
+
+                case "exit":
+                    return;
+
+                default:
+                    executeExternal(parts);
+            }
         }
     }
 }

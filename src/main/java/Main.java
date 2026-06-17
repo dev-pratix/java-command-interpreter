@@ -5,7 +5,7 @@ import java.util.Set;
 public class Main {
 
     private static final Set<String> BUILTINS =
-            Set.of("echo", "type", "exit");
+            Set.of("echo", "type", "exit", "pwd");
 
     private static String findExecutable(String command) {
 
@@ -92,6 +92,11 @@ public class Main {
         System.out.println();
     }
 
+    private static void handlePwd() {
+        String currentWorkingDir = System.getProperty("user.dir");
+        System.out.println(currentWorkingDir);
+    }
+
     public static void main(String[] args) {
 
         Scanner scanner = new Scanner(System.in);
@@ -108,18 +113,22 @@ public class Main {
 
             switch (command) {
 
-                case "echo":
+                case "echo": {
                     handleEcho(parts);
                     break;
-
-                case "type":
+                }
+                case "type": {
 
                     if (parts.length > 1) {
                         handleType(parts[1]);
                     }
 
                     break;
-
+                }
+                case "pwd": {
+                    handlePwd();
+                    break;
+                }
                 case "exit":
                     return;
 

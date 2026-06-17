@@ -5,7 +5,37 @@ import java.util.Set;
 public class Main {
 
     private static final Set<String> BUILTINS =
-            Set.of("echo", "type", "exit", "pwd");
+            Set.of("echo", "type", "exit", "pwd", "cd");
+
+    private static String currentDirectory = System.getProperty("user.dir");
+
+    private static void handlePwd() {
+        System.out.println(currentDirectory);
+    }
+
+    private static void changeDirectory(String[] parts) {
+        if (parts.length == 1) {
+            return;
+        }
+        String directoryPath = parts[1];
+
+        if (directoryPath.equals("~")) {
+            directoryPath = System.getProperty("user.home");
+        }
+
+        File pathDirectory;
+        if (new File(directoryPath).isAbsolute()) {
+            pathDirectory = new File(directoryPath);
+        } else {
+            pathDirectory = new File(currentDirectory, directoryPath);
+        }
+        if (pathDirectory.exists() &&
+                pathDirectory.isDirectory()) {
+            currentDirectory = pathDirectory.getAbsolutePath();
+        } else {
+            System.out.println("cd: " + parts[1] + ": No such file or directory");
+        }
+    }
 
     private static String findExecutable(String command) {
 
@@ -64,6 +94,8 @@ public class Main {
         ProcessBuilder processBuilder =
                 new ProcessBuilder(parts);
 
+        processBuilder.directory(new File(currentDirectory));
+
         processBuilder.inheritIO();
 
         try {
@@ -90,11 +122,6 @@ public class Main {
         }
 
         System.out.println();
-    }
-
-    private static void handlePwd() {
-        String currentWorkingDir = System.getProperty("user.dir");
-        System.out.println(currentWorkingDir);
     }
 
     public static void main(String[] args) {
@@ -129,6 +156,12 @@ public class Main {
                     handlePwd();
                     break;
                 }
+
+                case "cd": {
+                    changeDirectory(parts);
+                    break;
+                }
+
                 case "exit":
                     return;
 
